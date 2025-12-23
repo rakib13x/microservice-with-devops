@@ -1,0 +1,61 @@
+{{- range $name, $svc := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+  labels:
+    app: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+    chart: {{ $.Chart.Name }}
+spec:
+  replicas: {{ $svc.replicaCount | default $.Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+    spec:
+      {{- if $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range $_, $s := $.Values.imagePullSecrets }}
+        - name: {{ $s }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $svc.image.repository }}:{{ $svc.image.tag }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ $svc.containerPort }}
+          {{- if $.Values.probes.enabled }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ $svc.containerPort }}
+            initialDelaySeconds: {{ $.Values.probes.initialDelaySeconds }}
+            periodSeconds: {{ $.Values.probes.periodSeconds }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ $svc.containerPort }}
+            initialDelaySeconds: {{ $.Values.probes.initialDelaySeconds }}
+            periodSeconds: {{ $.Values.probes.periodSeconds }}
+          {{- end }}
+          {{- if $.Values.resources.enabled }}
+          resources:
+            requests:
+              cpu: {{ $.Values.resources.requests.cpu }}
+              memory: {{ $.Values.resources.requests.memory }}
+            limits:
+              cpu: {{ $.Values.resources.limits.cpu }}
+              memory: {{ $.Values.resources.limits.memory }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ $.Values.configMapName }}
+          {{- if $.Values.secrets.enabled }}
+            - secretRef:
+                name: {{ $.Values.secrets.name }}
+          {{- end }}
+
+---
+{{- end }}

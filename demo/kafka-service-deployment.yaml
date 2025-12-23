@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-service
+  namespace: eshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-service
+  template:
+    metadata:
+      labels:
+        app: kafka-service
+    spec:
+      containers:
+        - name: kafka-service
+          image: rakib13xx/kafka-service:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6007
+          envFrom:
+            - configMapRef:
+                name: eshop-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-service
+  namespace: eshop
+spec:
+  type: ClusterIP
+  selector:
+    app: kafka-service
+  ports:
+    - port: 6007
+      targetPort: 6007
+      protocol: TCP
+
+# NOTE: This is NOT a full Kafka cluster. For a real Kafka deployment use a StatefulSet/Helm chart (Bitnami / Strimzi).

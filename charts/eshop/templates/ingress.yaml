@@ -1,0 +1,20 @@
+{{ if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "eshop.fullname" (dict "root" $ "name" "ingress") }}
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: {{ .Values.ingress.host | quote }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "eshop.fullname" (dict "root" $ "name" "api-gateway") }}
+            port:
+              number: {{ index (index .Values.services "api-gateway") "service" "port" }}
+{{ end }}

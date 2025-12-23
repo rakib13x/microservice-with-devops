@@ -1,0 +1,21 @@
+{{- range $name, $svc := .Values.services }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+  labels:
+    app: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+spec:
+  type: {{ $svc.service.type | default "ClusterIP" }}
+  selector:
+    app: {{ include "eshop.fullname" (dict "root" $ "name" $name) }}
+  ports:
+    - port: {{ $svc.service.port }}
+      targetPort: {{ $svc.containerPort }}
+      protocol: TCP
+      {{- if $svc.service.nodePort }}
+      nodePort: {{ $svc.service.nodePort }}
+      {{- end }}
+
+---
+{{- end }}

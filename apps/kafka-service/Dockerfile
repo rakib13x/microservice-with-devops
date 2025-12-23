@@ -13,7 +13,7 @@ COPY packages/utils/kafka ./packages/utils/kafka
 COPY packages/libs/prisma ./packages/libs/prisma
 
 RUN corepack enable && corepack prepare pnpm@8.10.2 --activate
-RUN pnpm install --prod
+RUN pnpm install
 
 
 RUN npx prisma generate

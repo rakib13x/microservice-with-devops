@@ -18,7 +18,7 @@ COPY prisma ./prisma
 
 # Install pnpm and dependencies
 RUN corepack enable && corepack prepare pnpm@8.10.2 --activate
-RUN pnpm install --prod
+RUN pnpm install
 
 # Copy built application
 COPY apps/seller-service/dist ./dist

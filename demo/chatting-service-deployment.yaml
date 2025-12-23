@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatting-service
+  namespace: eshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chatting-service
+  template:
+    metadata:
+      labels:
+        app: chatting-service
+    spec:
+      containers:
+        - name: chatting-service
+          image: rakib13xx/chatting-service:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6006
+          envFrom:
+            - configMapRef:
+                name: eshop-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatting-service
+  namespace: eshop
+spec:
+  type: ClusterIP
+  selector:
+    app: chatting-service
+  ports:
+    - port: 6006
+      targetPort: 6006
+      protocol: TCP

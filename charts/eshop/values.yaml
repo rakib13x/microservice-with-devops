@@ -1,0 +1,170 @@
+ # Default values for eshop umbrella chart
+replicaCount: 1
+
+# Image defaults (override per-service below)
+imagePullSecrets: []
+configMapName: eshop-config
+
+ingress:
+  enabled: true
+  host: eshop.local
+
+services:
+  api-gateway:
+    image:
+      repository: rakib13xx/api-gateway
+      tag: latest
+    replicaCount: 1
+    containerPort: 8080
+    service:
+      type: NodePort
+      port: 8080
+      nodePort: 30080
+
+  auth-service:
+    image:
+      repository: rakib13xx/auth-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6001
+    service:
+      type: ClusterIP
+      port: 6001
+
+  product-service:
+    image:
+      repository: rakib13xx/product-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6002
+    service:
+      type: ClusterIP
+      port: 6002
+
+  order-service:
+    image:
+      repository: rakib13xx/order-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6003
+    service:
+      type: ClusterIP
+      port: 6003
+
+  admin-service:
+    image:
+      repository: rakib13xx/admin-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6005
+    service:
+      type: ClusterIP
+      port: 6005
+
+  admin-ui:
+    image:
+      repository: rakib13xx/admin-ui
+      tag: latest
+    replicaCount: 1
+    containerPort: 3002
+    service:
+      type: NodePort
+      port: 3002
+      nodePort: 30082
+
+  chatting-service:
+    image:
+      repository: rakib13xx/chatting-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6006
+    service:
+      type: ClusterIP
+      port: 6006
+
+  kafka-service:
+    image:
+      repository: rakib13xx/kafka-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6007
+    service:
+      type: ClusterIP
+      port: 6007
+
+  logger-service:
+    image:
+      repository: rakib13xx/logger-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6008
+    service:
+      type: ClusterIP
+      port: 6008
+
+  recommendation-service:
+    image:
+      repository: rakib13xx/recommendation-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6007
+    service:
+      type: ClusterIP
+      port: 6007
+
+  seller-service:
+    image:
+      repository: rakib13xx/seller-service
+      tag: latest
+    replicaCount: 1
+    containerPort: 6004
+    service:
+      type: ClusterIP
+      port: 6004
+
+  seller-ui:
+    image:
+      repository: rakib13xx/seller-ui
+      tag: latest
+    replicaCount: 1
+    containerPort: 3001
+    service:
+      type: NodePort
+      port: 3001
+      nodePort: 30081
+
+  user-ui:
+    image:
+      repository: rakib13xx/user-ui
+      tag: latest
+    replicaCount: 1
+    containerPort: 3000
+    service:
+      type: NodePort
+      port: 3000
+      nodePort: 30083
+
+# Secrets (optional)
+secrets:
+  enabled: false
+  name: "{{ .Release.Name }}-secrets"
+  databaseUrl: ""
+  redisUrl: ""
+
+# Probes and resources
+probes:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+resources:
+  enabled: false
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+# Namespace management
+createNamespace: false
