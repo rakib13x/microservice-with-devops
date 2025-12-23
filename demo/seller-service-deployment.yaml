@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seller-service
+  namespace: eshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: seller-service
+  template:
+    metadata:
+      labels:
+        app: seller-service
+    spec:
+      containers:
+        - name: seller-service
+          image: rakib13xx/seller-service:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6004
+          envFrom:
+            - configMapRef:
+                name: eshop-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seller-service
+  namespace: eshop
+spec:
+  type: ClusterIP
+  selector:
+    app: seller-service
+  ports:
+    - port: 6004
+      targetPort: 6004
+      protocol: TCP

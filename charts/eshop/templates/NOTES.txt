@@ -1,0 +1,8 @@
+Thank you for installing the eshop chart.
+
+To access services:
+- API gateway NodePort (if configured): run `kubectl -n eshop get svc api-gateway` to see the assigned NodePort.
+- Ingress host: {{ .Values.ingress.host }} (ensure you have an ingress controller and /etc/hosts entry pointing to your cluster IP)
+
+Examples:
+  helm upgrade --install eshop ./charts/eshop -n eshop --create-namespace

@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendation-service
+  namespace: eshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recommendation-service
+  template:
+    metadata:
+      labels:
+        app: recommendation-service
+    spec:
+      containers:
+        - name: recommendation-service
+          image: rakib13xx/recommendation-service:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6007
+          envFrom:
+            - configMapRef:
+                name: eshop-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendation-service
+  namespace: eshop
+spec:
+  type: ClusterIP
+  selector:
+    app: recommendation-service
+  ports:
+    - port: 6007
+      targetPort: 6007
+      protocol: TCP

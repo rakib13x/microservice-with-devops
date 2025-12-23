@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-ui
+  namespace: eshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin-ui
+  template:
+    metadata:
+      labels:
+        app: admin-ui
+    spec:
+      containers:
+        - name: admin-ui
+          image: rakib13xx/admin-ui:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3002
+          envFrom:
+            - configMapRef:
+                name: eshop-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-ui
+  namespace: eshop
+spec:
+  type: NodePort
+  selector:
+    app: admin-ui
+  ports:
+    - port: 3002
+      targetPort: 3002
+      protocol: TCP
+      nodePort: 30082

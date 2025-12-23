@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eshop-config
+  namespace: eshop
+data:
+  NODE_ENV: "production"
+  # Add service-specific environment variables here or create Secrets for sensitive values.
